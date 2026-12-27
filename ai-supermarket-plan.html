@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI超市从0到1落地计划·交互式工作台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#1e3a8a;--blue2:#2563eb;--blue-light:#dbeafe;--bg:#f1f3f5;--card:#ffffff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--green:#059669;--orange:#ea580c;--red:#dc2626}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 48px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:18px;padding:26px 22px 22px;box-shadow:0 8px 24px rgba(30,58,138,.22)}
+header h1{font-size:24px;line-height:1.3;letter-spacing:.5px}
+header h1 span{color:#fde68a}
+header p{opacity:.92;font-size:14px;margin-top:8px}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:5px 10px;border-radius:999px;font-size:12px}
+.tabs{display:flex;gap:8px;margin:16px 0;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:1;min-width:120px;border:1px solid var(--line);background:#fff;color:var(--text);padding:12px 8px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 14px rgba(30,58,138,.25)}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h2{font-size:18px;color:var(--blue);margin-bottom:6px}
+.card h3{font-size:16px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filter button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.filter button.active{background:var(--blue);color:#fff}
+.count{font-size:13px;color:var(--muted);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}header h1{font-size:21px}}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item h4{font-size:15px;line-height:1.4}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.tag.drain{background:#fef3c7;color:#92400e}
+.tag.profit{background:#dbeafe;color:#1e40af}
+.item p{font-size:13px;color:#4b5563;margin:6px 0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px;margin-top:8px}
+.kv b{color:var(--blue)}
+.kv span{color:var(--muted)}
+.price{font-size:18px;font-weight:900;color:var(--red)}
+.price small{font-size:12px;color:var(--muted);font-weight:400}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;position:relative}
+.step .num{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:10px}
+.step h4{font-size:15px;margin-bottom:6px}
+.step p{font-size:13px;color:#4b5563}
+.step .tip{background:#eff6ff;border-radius:10px;padding:8px 10px;font-size:12px;color:#1e40af;margin-top:10px}
+.week{margin-bottom:14px}
+.week-head{display:flex;justify-content:space-between;align-items:center;background:var(--blue);color:#fff;padding:10px 14px;border-radius:12px 12px 0 0;font-weight:800;font-size:14px}
+.week-body{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:8px 12px;background:#fff}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid #f3f4f6;cursor:pointer;font-size:14px}
+.task:last-child{border-bottom:none}
+.task input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue);flex-shrink:0;cursor:pointer}
+.task.done span{text-decoration:line-through;color:#9ca3af}
+.progress{position:sticky;top:10px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:14px}
+.progress-top{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.bar{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#1e3a8a);width:0%;transition:width .3s}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.calc{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;outline:none}
+.field input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px var(--blue-light)}
+.result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:640px){.result{grid-template-columns:1fr}}
+.big{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:16px;text-align:center}
+.big .label{font-size:13px;opacity:.9}
+.big .num{font-size:28px;font-weight:900;margin-top:4px}
+.big .unit{font-size:13px;opacity:.85}
+.big.white{background:#fff;color:var(--text);border:1px solid var(--line)}
+.big.white .num{color:var(--blue)}
+.pie{height:14px;border-radius:999px;overflow:hidden;display:flex;margin-top:12px;background:#e5e7eb}
+.pie i{display:block;height:100%}
+.pie .a{background:#f59e0b}.pie .b{background:#2563eb}
+.legend{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;flex-wrap:wrap;gap:6px}
+.legend b{font-size:14px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;font-size:13px;color:#92400e;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI超市从0到1落地计划<br><span>· 交互式工作台</span></h1>
+  <p>不囤货 · 不开店 · 不投流 —— 用 20 个现成单品，先跑出第一笔 1.9 元，再放大到 99 元。</p>
+  <div class="badge-row"><span class="badge">💰 零成本开张</span><span class="badge">📱 手机就能做</span><span class="badge">⚡ 30天冷启动</span><span class="badge">🎯 先引流，后利润</span></div>
+</header>
+
+<div class="tabs">
+  <button class="active" onclick="switchTab(0,this)">🛒 货架选品表</button>
+  <button onclick="switchTab(1,this)">🛤️ 极简搭建路径</button>
+  <button onclick="switchTab(2,this)">✅ 30天冷启动清单</button>
+  <button onclick="switchTab(3,this)">🧮 回本与定价计算器</button>
+</div>
+
+<!-- TAB 1 -->
+<section class="panel active" id="panel0">
+  <div class="card">
+    <h2>🛒 货架选品表 · 20 个高转化单品</h2>
+    <p class="sub">引流款负责让人进来（1.9–9.9 元），利润款负责赚钱（29–99 元）。先卖引流款跑销量，再用利润款接住想进阶的人。</p>
+    <div class="filter">
+      <button class="active" onclick="filterProducts('all',this)">全部 20 个</button>
+      <button onclick="filterProducts('drain',this)">🟡 引流款 1.9–9.9 元</button>
+      <button onclick="filterProducts('profit',this)">🔵 利润款 29–99 元</button>
+    </div>
+    <div class="count" id="countText">共 20 个单品 · 引流款 12 个 · 利润款 8 个</div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="panel" id="panel1">
+  <div class="card">
+    <h2>🛤️ 极简搭建路径 · 零成本开张</h2>
+    <p class="sub">普通人不用学代码、不用租服务器、不用开企业店。按下面 6 步走，一天就能把摊子支起来。</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h4>定 1 个主打品，别贪多</h4><p>先从货架里挑 1 个你最熟的引流款，比如职场周报生成器。只做 1 个，做透再加第 2 个。</p><div class="tip">✅ 标准：你 10 分钟能讲清它帮谁、解决什么问题。</div></div>
+      <div class="step"><div class="num">2</div><h4>做成单文件 HTML</h4><p>用 AI 一句话生成单文件网页，手机打开就能用，不用安装、不用联网、不用数据库。</p><div class="tip">✅ 验收：发给朋友，他点开 3 秒能用，就算合格。</div></div>
+      <div class="step"><div class="num">3</div><h4>小红书开个人售卖</h4><p>小红书个人号就能开售卖，不用营业执照。把单品挂到商品卡上，标题+封面+3 句话讲清用法。</p><div class="tip">✅ 记住：文案里不写“去闲鱼、私信我”，只留商品卡。</div></div>
+      <div class="step"><div class="num">4</div><h4>闲鱼做陈列架</h4><p>闲鱼同步上架同一个单品，当第二块招牌。标题写人群+场景，比如“打工人周报 1 分钟搞定”。</p><div class="tip">✅ 作用：多一个被搜到的地方，不靠它主卖。</div></div>
+      <div class="step"><div class="num">5</div><h4>GitHub Pages / 自助发货链接 / 飞书文档授权</h4><p>单文件 HTML 传到 GitHub Pages，买家付款后通过自助发货链接拿到使用链接；飞书文档、提示词包通过飞书文档授权交付。</p><div class="tip">✅ 核心：付款—发货全程不用你手动回消息。</div></div>
+      <div class="step"><div class="num">6</div><h4>每天 1 条内容引流</h4><p>每天发 1 条：要么是工具实测，要么是用户场景。发完看数据，播放低就换标题，不换产品。</p><div class="tip">✅ 节奏：先跑 7 天，再决定加不加利润款。</div></div>
+    </div>
+    <div class="note">⚠️ 避坑三条：① 别一上来就做 20 个，先做 1 个；② 别先买课、先投流，先发内容测；③ 别承诺“包准、包赚”，只讲“能帮你省时间”。</div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section class="panel" id="panel2">
+  <div class="progress">
+    <div class="progress-top"><span>📋 30天冷启动 · 总进度</span><span id="progressText">0 / 28 · 0%</span></div>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+  <div id="checklist"></div>
+  <div class="card"><p style="font-size:13px;color:var(--muted)">💡 勾选状态会自动保存在这台设备的浏览器里（localStorage），刷新页面也不会丢。换设备需要重新勾选。</p>
+  <button onclick="resetChecklist()" style="margin-top:10px;border:1px solid #d1d5db;background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px">↺ 清空重来</button></div>
+</section>
+
+<!-- TAB 4 -->
+<section class="panel" id="panel3">
+  <div class="card">
+    <h2>🧮 回本与定价计算器</h2>
+    <p class="sub">改下面 4 个数字，结果实时更新。算法：月收入 = 引流款单价×日单量×30 + 利润款单价×日转化单量×30。</p>
+    <div class="calc">
+      <div class="field"><label>🟡 引流款单价（元）</label><input type="number" id="drainPrice" value="1.9" min="0" step="0.1" oninput="calc()"></div>
+      <div class="field"><label>🟡 引流款预计日单量（单/天）</label><input type="number" id="drainQty" value="10" min="0" step="1" oninput="calc()"></div>
+      <div class="field"><label>🔵 利润款单价（元）</label><input type="number" id="profitPrice" value="49" min="0" step="1" oninput="calc()"></div>
+      <div class="field"><label>🔵 利润款预计日转化单量（单/天）</label><input type="number" id="profitQty" value="1" min="0" step="0.1" oninput="calc()"></div>
+    </div>
+    <div class="result">
+      <div class="big"><div class="label">💰 预估月收入</div><div class="num">¥<span id="monthIncome">0</span></div><div class="unit">每月 · 税前毛收入</div></div>
+      <div class="big white"><div class="label">📦 月总单量</div><div class="num"><span id="monthOrders">0</span> 单</div><div class="unit">引流款 + 利润款</div></div>
+      <div class="big white"><div class="label">📊 利润款收入占比</div><div class="num"><span id="profitShare">0</span>%</div><div class="unit">引流款占比 <span id="drainShare">0</span>%</div></div>
+    </div>
+    <div style="margin-top:14px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px">收入构成</div>
+      <div class="pie"><i class="a" id="pieA" style="width:50%"></i><i class="b" id="pieB" style="width:50%"></i></div>
+      <div class="legend"><span>🟡 引流款月收入：<b id="drainIncome">¥0</b></span><span>🔵 利润款月收入：<b id="profitIncome">¥0</b></span></div>
+    </div>
+    <div class="note">💡 怎么读这个数：引流款日单 10 单、利润款日单 1 单时，月收入约 ¥2,040，其中利润款占 72%。“月总单量”口径为引流款+利润款合计，即（引流款日单量 + 利润款日转化单量）×30，本例为（10+1）×30=330 单。想翻倍，先提日单量，再提利润款转化，别先涨价。回本判断：本计划零成本开张，第一单即回本；你的时间成本按每天 1–2 小时算。</div>
+  </div>
+</section>
+
+<footer>AI超市从0到1落地计划 · 交互式工作台 · 截图可直接发小红书做商品展示</footer>
+</div>
+
+<script>
+var PRODUCTS=[
+{n:"职场周报生成器",t:"drain",price:1.9,cost:"0 元",crowd:"打工人 / 行政 / 运营",way:"单文件HTML",d:"输入本周工作，1 分钟生成像样的周报。"},
+{n:"小红书封面生成器",t:"drain",price:4.9,cost:"0 元",crowd:"小红书博主 / 店主",way:"单文件HTML",d:"输标题出 3 套封面排版，1080×1440 直接导出。"},
+{n:"赚钱天赋自测H5",t:"drain",price:1.9,cost:"0 元",crowd:"想搞副业的年轻人",way:"单文件HTML",d:"24 道题测出 4 种搞钱类型，附适配赛道。"},
+{n:"电商主图文案模板",t:"drain",price:9.9,cost:"0 元",crowd:"淘宝 / 拼多多店主",way:"飞书文档",d:"30 套主图文案模板，改数字就能用。"},
+{n:"合同避坑自检表",t:"drain",price:9.9,cost:"0 元",crowd:"租房 / 兼职 / 自由职业",way:"单文件HTML",d:"逐条勾选，签合同前 5 分钟自查风险点。"},
+{n:"生日财运关键词测试",t:"drain",price:1.9,cost:"0 元",crowd:"玄学 / 测试爱好者",way:"单文件HTML",d:"输生日，3 秒出 2027 财运关键词，可截图分享。"},
+{n:"面试自我介绍生成器",t:"drain",price:4.9,cost:"0 元",crowd:"求职者 / 应届生",way:"单文件HTML",d:"输岗位+经历，生成 30 秒 / 1 分钟两个版本。"},
+{n:"朋友圈文案生成器",t:"drain",price:1.9,cost:"0 元",crowd:"微商 / 门店老板",way:"单文件HTML",d:"输产品+卖点，出 5 条不同风格朋友圈文案。"},
+{n:"起名 / 品牌名灵感库",t:"drain",price:9.9,cost:"0 元",crowd:"开店 / 做号的人",way:"飞书文档",d:"500 个品牌名思路，按行业分类可检索。"},
+{n:"Excel 常用公式速查表",t:"drain",price:4.9,cost:"0 元",crowd:"财务 / 行政 / 运营",way:"飞书文档",d:"80 个高频公式，带例子，复制就能用。"},
+{n:"AI 提示词包·办公版",t:"drain",price:9.9,cost:"0 元",crowd:"打工人 / 自媒体",way:"提示词包",d:"100 条办公提示词，写周报、写方案、写邮件。"},
+{n:"减肥打卡 / 习惯追踪表",t:"drain",price:1.9,cost:"0 元",crowd:"自律打卡人群",way:"单文件HTML",d:"30 天打卡表，自动算坚持天数和完成率。"},
+{n:"AI 周报生成器·进阶版",t:"profit",price:49,cost:"0 元",crowd:"团队负责人 / 运营主管",way:"单文件HTML",d:"周报+月报+汇报 PPT 大纲，一套出齐。"},
+{n:"小红书起号全套工具包",t:"profit",price:99,cost:"0 元",crowd:"想做小红书的新手",way:"单文件HTML+飞书文档",d:"封面生成器+标题库+选题表+排期表，四件套。"},
+{n:"天赋测试·完整报告版",t:"profit",price:29,cost:"0 元",crowd:"测过 lite 版想看完整版的人",way:"单文件HTML",d:"24 题完整报告：雷达图+适配赛道+90 天处方。"},
+{n:"电商全套文案包",t:"profit",price:69,cost:"0 元",crowd:"电商卖家 / 直播商家",way:"飞书文档",d:"主图+详情页+直播话术+客服话术，120 页。"},
+{n:"副业选题库·100 个",t:"profit",price:39,cost:"0 元",crowd:"想搞副业但没方向的人",way:"飞书文档",d:"100 个副业选题，按成本/时间/难度打分。"},
+{n:"合同模板合集·20 份",t:"profit",price:59,cost:"0 元",crowd:"自由职业 / 小老板",way:"飞书文档",d:"兼职、合作、租房、代运营等 20 份可改模板。"},
+{n:"AI 提示词包·全行业版",t:"profit",price:99,cost:"0 元",crowd:"自媒体 / 创业者",way:"提示词包",d:"500 条提示词，覆盖 12 个行业，可直接复制。"},
+{n:"个人品牌从0到1手册",t:"profit",price:79,cost:"0 元",crowd:"想做个人 IP 的人",way:"飞书文档",d:"定位+内容+变现三章，附 30 天执行表。"}
+];
+function renderProducts(filter){
+  var grid=document.getElementById('productGrid');grid.innerHTML='';
+  var list=PRODUCTS.filter(function(p){return filter==='all'||p.t===filter});
+  document.getElementById('countText').textContent='共 '+list.length+' 个单品'+(filter==='all'?' · 引流款 12 个 · 利润款 8 个':'');
+  list.forEach(function(p){
+    var tag=p.t==='drain'?'<span class="tag drain">🟡 引流款</span>':'<span class="tag profit">🔵 利润款</span>';
+    var div=document.createElement('div');div.className='item';
+    div.innerHTML='<div class="item-top"><h4>'+p.n+'</h4>'+tag+'</div><p>'+p.d+'</p><div class="price">¥'+p.price+' <small>/ 份</small></div><div class="kv"><span>成本</span><b>'+p.cost+'</b><span>目标人群</span><b>'+p.crowd+'</b><span>交付方式</span><b>'+p.way+'</b></div>';
+    grid.appendChild(div);
+  });
+}
+function filterProducts(f,btn){
+  document.querySelectorAll('.filter button').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');renderProducts(f);
+}
+function switchTab(i,btn){
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('panel'+i).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+var WEEKS=[
+{w:"第 1 周 · 支摊子",tasks:["挑 1 个引流款主打品，写清它帮谁、解决什么","用 AI 生成单文件 HTML，手机打开能用","小红书开个人售卖，挂上商品卡","闲鱼同步上架同一单品","发第 1 条工具实测视频/图文","记下第 1 条的播放、点赞、评论数","按数据改 1 次标题，不换产品"]},
+{w:"第 2 周 · 跑内容",tasks:["每天发 1 条，7 天不断更","3 条讲用法，2 条讲场景，2 条讲用户问题","评论区有人问就回，不回广告","把播放最高那条的标题结构记下来","做第 2 个引流款，挂到同一家店","小红书+闲鱼各发 1 条引流内容","复盘：哪条带来最多进店，抄它"]},
+{w:"第 3 周 · 接利润款",tasks:["从买过引流款的人里，找 3 个想进阶的","上架 1 个利润款（29–99 元）","给引流款买家发 1 次利润款介绍","发 1 条利润款实测/对比内容","把利润款链接放到引流款页面末尾","记下利润款转化率：买引流款的人里几人买了利润款","砍掉 7 天 0 单的单品，换 1 个新的"]},
+{w:"第 4 周 · 算账放大",tasks:["算本月总收入、总单量、利润款占比","找出卖得最好的 1 个单品，重点推它","把最好的 1 条内容翻拍/重发一次","定下个月的 1 个主打品+1 个利润款","把 30 天数据截屏存档，发 1 条复盘","决定：继续做，还是换赛道","给自己发第一笔“工资”：哪怕只有 1.9 元"]}
+];
+var KEY='ai-supermarket-checklist-v1';
+function loadState(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+function saveState(s){localStorage.setItem(KEY,JSON.stringify(s))}
+function renderChecklist(){
+  var box=document.getElementById('checklist');box.innerHTML='';
+  var state=loadState();var total=0,done=0;
+  WEEKS.forEach(function(w,wi){
+    var wrap=document.createElement('div');wrap.className='week';
+    wrap.innerHTML='<div class="week-head"><span>'+w.w+'</span><span>'+w.tasks.filter(function(_,ti){return state[wi+'-'+ti]}).length+' / '+w.tasks.length+'</span></div>';
+    var body=document.createElement('div');body.className='week-body';
+    w.tasks.forEach(function(t,ti){
+      total++;if(state[wi+'-'+ti])done++;
+      var lab=document.createElement('label');lab.className='task'+(state[wi+'-'+ti]?' done':'');
+      lab.innerHTML='<input type="checkbox" '+(state[wi+'-'+ti]?'checked':'')+'><span>'+t+'</span>';
+      lab.querySelector('input').addEventListener('change',function(e){
+        var s=loadState();if(e.target.checked){s[wi+'-'+ti]=1}else{delete s[wi+'-'+ti]}saveState(s);renderChecklist();
+      });
+      body.appendChild(lab);
+    });
+    wrap.appendChild(body);box.appendChild(wrap);
+  });
+  var pct=total?Math.round(done/total*100):0;
+  document.getElementById('progressText').textContent=done+' / '+total+' · '+pct+'%';
+  document.getElementById('progressBar').style.width=pct+'%';
+}
+function resetChecklist(){if(confirm('确定清空全部勾选，重新开始 30 天吗？')){localStorage.removeItem(KEY);renderChecklist()}}
+function calc(){
+  var dp=parseFloat(document.getElementById('drainPrice').value)||0;
+  var dq=parseFloat(document.getElementById('drainQty').value)||0;
+  var pp=parseFloat(document.getElementById('profitPrice').value)||0;
+  var pq=parseFloat(document.getElementById('profitQty').value)||0;
+  var dInc=dp*dq*30,pInc=pp*pq*30,total=dInc+pInc,orders=(dq+pq)*30;
+  var pShare=total?Math.round(pInc/total*100):0,dShare=100-pShare;
+  document.getElementById('monthIncome').textContent=total.toLocaleString('zh-CN',{maximumFractionDigits:0});
+  document.getElementById('monthOrders').textContent=orders.toLocaleString('zh-CN');
+  document.getElementById('profitShare').textContent=pShare;
+  document.getElementById('drainShare').textContent=dShare;
+  document.getElementById('drainIncome').textContent='¥'+dInc.toLocaleString('zh-CN',{maximumFractionDigits:0});
+  document.getElementById('profitIncome').textContent='¥'+pInc.toLocaleString('zh-CN',{maximumFractionDigits:0});
+  document.getElementById('pieA').style.width=dShare+'%';
+  document.getElementById('pieB').style.width=pShare+'%';
+}
+renderProducts('all');renderChecklist();calc();
+</script>
+</body>
+</html>
