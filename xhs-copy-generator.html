@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书测试题/数字产品卖货文案生成器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#1e3a8a;--blue2:#2563eb;--light:#dbeafe;--bg:#f1f3f5;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--red:#dc2626;--gold:#f59e0b}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:920px;margin:0 auto;padding:14px 12px 48px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:18px;padding:22px 20px;box-shadow:0 8px 24px rgba(30,58,138,.22)}
+header h1{font-size:22px;line-height:1.35}
+header p{font-size:13px;opacity:.92;margin-top:6px}
+.topbar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.topbar .copy-all{flex:1;min-width:180px;background:#fde68a;color:#78350f;border:none;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer}
+.topbar .copy-all:active{transform:scale(.98)}
+.topbar .hint{font-size:12px;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h2{font-size:17px;color:var(--blue);margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.params{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:640px){.params{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+.field select{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:#fff;outline:none}
+.field select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px var(--light)}
+.btn{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:9px 14px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--blue);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cover-wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.cover{width:270px;max-width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(160deg,#1e3a8a 0%,#2563eb 55%,#0ea5e9 100%);color:#fff;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;box-shadow:0 10px 24px rgba(30,58,138,.28)}
+.cover .badge{align-self:flex-start;background:#fde68a;color:#78350f;font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px}
+.cover h3{font-size:32px;line-height:1.25;font-weight:900;margin-top:14px}
+.cover h3 em{font-style:normal;color:#fde68a}
+.cover .cover-sub{font-size:15px;line-height:1.6;opacity:.95;margin-top:12px}
+.cover .cover-foot{font-size:12px;opacity:.85;border-top:1px solid rgba(255,255,255,.35);padding-top:10px}
+.cover-side{flex:1;min-width:240px}
+.cover-side p{font-size:14px;color:#4b5563;margin-bottom:8px}
+.cover-side .mini{background:#eff6ff;border-radius:10px;padding:10px 12px;font-size:13px;color:#1e40af}
+.title-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:15px;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.title-item.active{border-color:var(--blue2);background:#eff6ff;box-shadow:0 0 0 2px var(--light)}
+.title-item .n{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.body-box{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.body-box b{color:var(--blue)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.detail-grid{grid-template-columns:1fr}}
+.detail{border:1px solid var(--line);border-radius:12px;padding:12px}
+.detail h4{font-size:14px;margin-bottom:6px}
+.detail p{font-size:13px;color:#4b5563}
+.detail .tagline{font-size:13px;font-weight:800;color:var(--blue);margin-top:8px}
+.comment-box{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:10px}
+.switch-btn{width:100%;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 6px 18px rgba(30,58,138,.25)}
+.switch-btn:active{transform:scale(.98)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>小红书测试题 / 数字产品<br>卖货文案生成器</h1>
+  <p>不写价格 · 不写绝对承诺 · 只讲用法和场景 · 截图就能发</p>
+  <div class="topbar">
+    <button class="copy-all" onclick="copyAll()">📋 一键复制全部文案</button>
+    <span class="hint">含封面大字 / 标题 / 正文 / 商品卡 / 置顶评论</span>
+  </div>
+</header>
+
+<section class="card">
+  <h2>⚙️ 顶部参数区 · 选 3 项就能生成</h2>
+  <p class="sub">改任意一项，下面 4 张卡片实时跟着换。</p>
+  <div class="params">
+    <div class="field"><label>产品类型</label>
+      <select id="productType" onchange="render()">
+        <option value="test" selected>天赋/性格测试题 H5</option>
+        <option value="supermarket">AI超市工作台</option>
+        <option value="weekly">职场周报生成器</option>
+        <option value="cover">小红书封面工具</option>
+      </select>
+    </div>
+    <div class="field"><label>卖点钩子</label>
+      <select id="hookType" onchange="render()">
+        <option value="anti" selected>反套路 / 不卖废话PDF</option>
+        <option value="fast">3分钟出结果</option>
+        <option value="zero">零成本开张</option>
+        <option value="pitfall">避坑清单</option>
+      </select>
+    </div>
+    <div class="field"><label>账号定位</label>
+      <select id="accountType" onchange="render()">
+        <option value="new" selected>新号冷测 / 个人售卖</option>
+        <option value="light">轻资产工具号</option>
+        <option value="matrix">效率局矩阵</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🖼️ 封面大字卡 · 3:4 竖版预览</h2>
+  <p class="sub">直接截屏当封面用，主标反套路，副标讲清楚用法。</p>
+  <div class="cover-wrap">
+    <div class="cover" id="coverBox">
+      <span class="badge" id="coverBadge">反套路 · 不卖废话</span>
+      <div><h3 id="coverMain"></h3><p class="cover-sub" id="coverSub"></p></div>
+      <div class="cover-foot" id="coverFoot"></div>
+    </div>
+    <div class="cover-side">
+      <p><b>封面大字：</b><span id="coverMainText"></span></p>
+      <p><b>封面副标：</b><span id="coverSubText"></span></p>
+      <p><b>底部小字：</b><span id="coverFootText"></span></p>
+      <div class="mini">✅ 已自动去掉价格数字和敏感词，截图发笔记更稳。</div>
+      <div class="btn-row"><button class="btn primary" onclick="copyText(getCoverText(),'封面大字已复制')">复制封面大字</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>📌 笔记标题 · 3 条备选</h2>
+  <p class="sub">点任意一条切换高亮，点“复制”直接用。</p>
+  <div id="titleList"></div>
+  <div class="btn-row"><button class="btn primary" onclick="copyText(selectedTitle,'标题已复制')">复制当前标题</button></div>
+</section>
+
+<section class="card">
+  <h2>📝 笔记正文 · 问答 + 排比结构</h2>
+  <p class="sub">自动套用上方参数，无价格、无敏感词，讲用法不讲承诺。</p>
+  <div class="body-box" id="bodyBox"></div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="copyText(document.getElementById('bodyBox').innerText,'正文已复制')">复制正文</button>
+    <button class="btn" onclick="copyText(getHashtags(),'话题已复制')">复制话题</button>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-top:10px" id="hashtagLine"></p>
+</section>
+
+<section class="card">
+  <h2>🛒 商品卡详情 &amp; 置顶评论钩子</h2>
+  <p class="sub">明确标注不含自动收款后台，引导看商品卡或评论区扣关键词。</p>
+  <div class="detail-grid">
+    <div class="detail"><h4>商品卡详情</h4><p id="productDetail"></p><p class="tagline" id="productPriceLine"></p></div>
+    <div class="detail"><h4>适合谁</h4><p id="productWho"></p><p class="tagline">不含自动收款后台 · 拍下后按商品卡说明使用</p></div>
+  </div>
+  <div class="comment-box"><b>置顶评论：</b><span id="pinComment"></span></div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="copyText(getDetailText(),'商品卡详情已复制')">复制商品卡详情</button>
+    <button class="btn" onclick="copyText(document.getElementById('pinComment').innerText,'置顶评论已复制')">复制置顶评论</button>
+  </div>
+</section>
+
+<button class="switch-btn" onclick="nextHookSet()">🔄 换一批钩子</button>
+<p style="text-align:center;font-size:13px;color:var(--muted);margin-top:10px">当前第 <b id="hookSetNo">1</b> 套钩子 · 共 3 套，点击切换开场钩子</p>
+
+<footer>小红书测试题 / 数字产品卖货文案生成器 · 仅供内容创作参考，不构成任何承诺</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var PRODUCTS={
+test:{name:"天赋/性格测试题 H5",short:"测试题",result:"测出你的适配方向",use:"做完一道题，马上看到结果",who:"想搞清自己适合什么方向、想做副业但没头绪的人",detail:"一份可直接打开的互动测试：按提示做完题目，即可看到结果页。包含结果解读、适配方向和下一步建议，手机打开就能用，不用安装。",tags:"#性格测试 #天赋测试 #做副业 #轻资产变现 #自我探索"},
+supermarket:{name:"AI超市工作台",short:"AI超市工作台",result:"一套能直接照着做的开张清单",use:"打开工作台，按清单一步步做",who:"想用现成单品先跑通第一单、再慢慢加品的人",detail:"一份交互式工作台：选品表、搭建路径、30天清单、定价测算都在一张页面里。按清单做，先跑通第一单，再决定要不要放大。",tags:"#AI工具 #轻资产变现 #做副业 #效率工具 #跑通第一单"},
+weekly:{name:"职场周报生成器",short:"周报生成器",result:"一份能直接交的周报",use:"输入本周工作，马上生成周报",who:"每周都要写周报、想省时间又不想写空话的打工人",detail:"一个单文件小工具：输入本周做的事，生成结构清晰的周报。手机打开就能用，不用安装，不用注册，生成后复制就能交。",tags:"#职场干货 #周报 #效率工具 #打工人 #轻资产变现"},
+cover:{name:"小红书封面工具",short:"封面工具",result:"3 套能直接用的封面排版",use:"输入标题，马上出封面排版",who:"发小红书总卡在封面、想让笔记第一眼就被点开的人",detail:"一个单文件小工具：输入标题，生成多套封面排版，支持竖版预览。手机打开就能用，排版定好再截图发笔记。",tags:"#小红书运营 #封面设计 #自媒体 #效率工具 #做副业"}
+};
+var HOOKS={
+anti:{badge:"反套路 · 不卖废话",main:"不卖废话，<em>只给能用的</em>",sub:"不讲大道理，不堆资料。打开就能用，用完就知道适不适合你。"},
+fast:{badge:"3分钟 · 马上出结果",main:"3分钟，<em>先看到结果</em>",sub:"不用先看一堆介绍。先做，先看结果，再决定要不要继续。"},
+zero:{badge:"零成本开张",main:"不用先投入，<em>先跑通第一单</em>",sub:"从手头现成的东西开始。先跑通第一单，再决定下一步怎么走。"},
+pitfall:{badge:"避坑清单",main:"先看坑，<em>再决定做不做</em>",sub:"把容易踩的坑先列清楚。看完再决定，省时间，也少走弯路。"}
+};
+var HOOK_SETS=[
+{open:"先说一句实话：很多人不是缺方法，是缺一个能马上动手的东西。",q1:"这个东西到底是干嘛的？",q2:"我现在用，会不会太晚？",q3:"用完之后，我能得到什么？"},
+{open:"如果你也试过收藏一堆教程，最后一个都没打开，那这条就是写给你的。",q1:"它和我收藏的那些资料有什么不一样？",q2:"我没基础，能直接用吗？",q3:"万一不适合我怎么办？"},
+{open:"别先想着做多大。先跑通第一单，路自然就清楚了。",q1:"第一步要做什么？",q2:"每天要花多少时间？",q3:"做到什么程度，算跑通了？"}
+];
+var ACCOUNT_TEXT={new:"新号冷测 · 个人售卖",light:"轻资产工具号",matrix:"效率局矩阵"};
+var selectedTitle="",hookSetIndex=0;
+function safe(t){return String(t).replace(/创业/g,"做副业").replace(/暴富/g,"轻资产变现").replace(/赚钱/g,"跑通第一单").replace(/挣钱/g,"跑通第一单");}
+function getParams(){return{product:document.getElementById("productType").value,hook:document.getElementById("hookType").value,account:document.getElementById("accountType").value};}
+function getCoverText(){return document.getElementById("coverMain").innerText+"\n"+document.getElementById("coverSub").innerText+"\n"+document.getElementById("coverFoot").innerText;}
+function getHashtags(){var p=getParams();return PRODUCTS[p.product].tags;}
+function getDetailText(){return document.getElementById("productDetail").innerText+"\n"+document.getElementById("productPriceLine").innerText+"\n不含自动收款后台 · 拍下后按商品卡说明使用";}
+function render(){
+var p=getParams(),prod=PRODUCTS[p.product],hook=HOOKS[p.hook],set=HOOK_SETS[hookSetIndex];
+document.getElementById("coverBadge").innerText=safe(hook.badge);
+document.getElementById("coverMain").innerHTML=safe(hook.main);
+document.getElementById("coverSub").innerText=safe(hook.sub);
+document.getElementById("coverFoot").innerText=safe(prod.name+" · "+ACCOUNT_TEXT[p.account]+" · 见左下角商品卡");
+document.getElementById("coverMainText").innerText=safe(hook.main.replace(/<[^>]+>/g,""));
+document.getElementById("coverSubText").innerText=safe(hook.sub);
+document.getElementById("coverFootText").innerText=safe(prod.name+" · "+ACCOUNT_TEXT[p.account]);
+var titles=[
+safe("不卖废话，这个"+prod.short+"打开就能用"),
+safe("3分钟出结果："+prod.short+"，先做先看"),
+safe("想做副业先别急，先用这个"+prod.short+"跑通第一单")
+];
+var list=document.getElementById("titleList");list.innerHTML="";
+titles.forEach(function(t,i){
+var d=document.createElement("div");d.className="title-item"+(i===0?" active":"");
+d.innerHTML='<span class="n">'+(i+1)+'</span><span>'+t+'</span>';
+d.onclick=function(){document.querySelectorAll(".title-item").forEach(function(x){x.classList.remove("active")});d.classList.add("active");selectedTitle=t;};
+if(i===0)selectedTitle=t;
+list.appendChild(d);
+});
+var body=set.open+"\n\n"+
+"问："+set.q1+"\n答："+prod.detail+"\n\n"+
+"问："+set.q2+"\n答：不用先准备很多东西。"+prod.use+"，先看一次"+prod.result+"，再决定要不要继续。\n\n"+
+"问："+set.q3+"\n答：你会拿到"+prod.result+"。适合"+prod.who+"。\n\n"+
+"它适合谁："+prod.who+"。\n它不适合谁：想找一夜改变方法的人，不适合。\n\n"+
+"一句话总结：先做，先看结果，再决定。\n具体怎么拿，见左下角商品卡。低门槛，一杯水成本就能开始。";
+document.getElementById("bodyBox").innerText=safe(body);
+document.getElementById("hashtagLine").innerText=getHashtags();
+document.getElementById("productDetail").innerText=safe(prod.detail);
+document.getElementById("productPriceLine").innerText="价格见左下角商品卡 · 低门槛 · 一杯水成本";
+document.getElementById("productWho").innerText=safe("适合："+prod.who+"。");
+document.getElementById("pinComment").innerText=safe("想看完整版的，评论区扣“1”，我发你商品卡入口。也可以直接看左下角商品卡，低门槛，一杯水成本。");
+document.getElementById("hookSetNo").innerText=hookSetIndex+1;
+}
+function nextHookSet(){hookSetIndex=(hookSetIndex+1)%HOOK_SETS.length;render();showToast("已换第 "+(hookSetIndex+1)+" 套钩子");}
+function showToast(msg){var t=document.getElementById("toast");t.innerText=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800);}
+function copyText(text,msg){
+var done=function(){showToast(msg||"已复制")};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}
+else{fallbackCopy(text);done();}
+}
+function fallbackCopy(text){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);}
+function copyAll(){
+var all="【封面大字】\n"+getCoverText()+"\n\n【笔记标题】\n"+selectedTitle+"\n\n【笔记正文】\n"+document.getElementById("bodyBox").innerText+"\n\n"+getHashtags()+"\n\n【商品卡详情】\n"+getDetailText()+"\n\n【置顶评论】\n"+document.getElementById("pinComment").innerText;
+copyText(all,"全部文案已复制");
+}
+render();
+</script>
+</body>
+</html>
