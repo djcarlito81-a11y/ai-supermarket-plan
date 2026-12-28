@@ -112,7 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
       <p><b>封面副标：</b><span id="coverSubText"></span></p>
       <p><b>底部小字：</b><span id="coverFootText"></span></p>
       <div class="mini">✅ 已自动去掉价格数字和敏感词，截图发笔记更稳。</div>
-      <div class="btn-row"><button class="btn primary" onclick="copyText(getCoverText(),'封面大字已复制')">复制封面大字</button></div>
+      <div class="btn-row"><button class="btn primary" onclick="copyText(getCoverText(),'封面大字已复制')">复制封面大字</button><button class="btn" onclick="downloadCover()">⬇ 下载封面图（1080×1440）</button></div>
     </div>
   </div>
 </section>
@@ -225,6 +225,24 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 else{fallbackCopy(text);done();}
 }
 function fallbackCopy(text){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);}
+function wrapText(ctx,text,x,y,maxW,lineH){var words=text.split(""),line="",lines=[];for(var i=0;i<words.length;i++){var t=line+words[i];if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=words[i];}else{line=t;}}if(line)lines.push(line);lines.forEach(function(l,idx){ctx.fillText(l,x,y+idx*lineH);});return y+lines.length*lineH;}
+function downloadCover(){
+var p=getParams(),prod=PRODUCTS[p.product],hook=HOOKS[p.hook];
+var c=document.createElement("canvas");c.width=1080;c.height=1440;var ctx=c.getContext("2d");
+var g=ctx.createLinearGradient(0,0,1080,1440);g.addColorStop(0,"#1e3a8a");g.addColorStop(.55,"#2563eb");g.addColorStop(1,"#0ea5e9");ctx.fillStyle=g;ctx.fillRect(0,0,1080,1440);
+ctx.fillStyle="#fde68a";var bw=ctx.measureText(hook.badge).width+80;ctx.beginPath();ctx.roundRect(72,72,bw,64,32);ctx.fill();
+ctx.fillStyle="#78350f";ctx.font="900 34px sans-serif";ctx.textBaseline="middle";ctx.fillText(hook.badge,112,105);
+var main=safe(hook.main.replace(/<[^>]+>/g,""));
+ctx.fillStyle="#ffffff";ctx.font="900 96px sans-serif";ctx.textBaseline="alphabetic";
+var y=wrapText(ctx,main,72,420,936,124);
+ctx.fillStyle="#fde68a";ctx.font="900 96px sans-serif";
+ctx.fillStyle="rgba(255,255,255,.95)";ctx.font="44px sans-serif";
+wrapText(ctx,safe(hook.sub),72,y+90,936,66);
+ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,1290);ctx.lineTo(1008,1290);ctx.stroke();
+ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="32px sans-serif";
+wrapText(ctx,safe(prod.name+" · "+ACCOUNT_TEXT[p.account]+" · 见左下角商品卡"),72,1340,936,46);
+var a=document.createElement("a");a.download="小红书封面-1080x1440.png";a.href=c.toDataURL("image/png");a.click();showToast("封面图已下载（1080×1440）");
+}
 function copyAll(){
 var all="【封面大字】\n"+getCoverText()+"\n\n【笔记标题】\n"+selectedTitle+"\n\n【笔记正文】\n"+document.getElementById("bodyBox").innerText+"\n\n"+getHashtags()+"\n\n【商品卡详情】\n"+getDetailText()+"\n\n【置顶评论】\n"+document.getElementById("pinComment").innerText;
 copyText(all,"全部文案已复制");
